@@ -47,6 +47,39 @@ function getRandomizedLocation() {
   };
 }
 
+// Helper to calculate daily working hours between check-in (masuk) and check-out (pulang)
+function calculateWorkingHours(masuk, pulang) {
+  if (!masuk || !pulang || masuk === '-' || pulang === '-' || !TIME_REGEX.test(masuk) || !TIME_REGEX.test(pulang)) {
+    return { isValid: false, formattedStr: '-', isLessThan8Hours: false, diffMins: 0 }
+  }
+
+  const [inH, inM] = masuk.split(':').map(Number)
+  const [outH, outM] = pulang.split(':').map(Number)
+
+  const startMins = inH * 60 + inM
+  const endMins = outH * 60 + outM
+
+  let diffMins = endMins - startMins
+  if (diffMins < 0) {
+    diffMins += 24 * 60 // Overnight calculation
+  }
+
+  const hours = Math.floor(diffMins / 60)
+  const mins = diffMins % 60
+  const isLessThan8Hours = diffMins < 480 // 8 hours * 60 minutes = 480 mins
+
+  const formattedStr = `${hours}h ${mins.toString().padStart(2, '0')}m`
+
+  return {
+    isValid: true,
+    hours,
+    mins,
+    diffMins,
+    formattedStr,
+    isLessThan8Hours
+  }
+}
+
 // Custom Leaflet SVG Icon to prevent bundle resolving issues in Vite
 const MAP_MARKER_ICON = new L.Icon({
   iconUrl: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ef4444" width="36" height="36"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>',
@@ -112,7 +145,12 @@ export default function App() {
   const [toasts, setToasts] = useState([])
   
   // Form inputs
-  const [month, setMonth] = useState('2026-05')
+  const [month, setMonth] = useState(() => {
+    const now = new Date()
+    const yyyy = now.getFullYear()
+    const mm = String(now.getMonth() + 1).padStart(2, '0')
+    return `${yyyy}-${mm}`
+  })
   const [sessionCookie, setSessionCookie] = useState('')
   const [authMethod, setAuthMethod] = useState('login') // 'login' or 'cookie'
   const [username, setUsername] = useState('')
@@ -1603,7 +1641,7 @@ export default function App() {
                   <th style={{ width: '130px' }}>Row Type</th>
                   <th style={{ width: '110px', textAlign: 'center' }}>Check-in (Masuk)</th>
                   <th style={{ width: '110px', textAlign: 'center' }}>Check-out (Pulang)</th>
-                  <th>Holiday / Weekend Remark (Keterangan)</th>
+                  <th style={{ width: '150px', textAlign: 'center' }}>Working Hours / Remark</th>
                 </tr>
               </thead>
               <tbody>
@@ -1699,8 +1737,31 @@ export default function App() {
                               )}
                             </div>
                           </td>
-                          <td style={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontStyle: 'italic' }}>
-                            Ready to write attendance data
+                          <td style={{ textAlign: 'center' }}>
+                            {(() => {
+                              const calc = calculateWorkingHours(row.masuk, row.pulang)
+                              if (!calc.isValid) {
+                                return (
+                                  <span className="working-hours-empty" title="Calculated when both Check-in and Check-out times are valid">
+                                    -
+                                  </span>
+                                )
+                              }
+                              return (
+                                <div 
+                                  className={`working-hours-badge ${calc.isLessThan8Hours ? 'warning' : 'success'}`}
+                                  title={calc.isLessThan8Hours ? `Working duration (${calc.formattedStr}) is less than 8 hours target` : `Working duration: ${calc.formattedStr}`}
+                                >
+                                  {calc.isLessThan8Hours ? (
+                                    <AlertCircle size={14} className="hours-icon-warning" />
+                                  ) : (
+                                    <CheckCircle2 size={14} className="hours-icon-success" />
+                                  )}
+                                  <span>{calc.formattedStr}</span>
+                                  {calc.isLessThan8Hours && <span className="hours-warning-tag">&lt; 8h</span>}
+                                </div>
+                              )
+                            })()}
                           </td>
                         </>
                       )}
