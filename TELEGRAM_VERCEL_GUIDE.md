@@ -67,11 +67,15 @@ Before deploying to Vercel, verify the bot works on your Mac without sending rea
 You can deploy using **GitHub + Vercel Dashboard** (recommended) or the **Vercel CLI**.
 
 ### Option A: GitHub + Vercel Dashboard (Recommended)
-1. Commit and push your latest code (including [api/telegram.py](file:///Users/owlexa/Documents/Playgrounds/absen/api/telegram.py), [ksps_service.py](file:///Users/owlexa/Documents/Playgrounds/absen/ksps_service.py), [telegram_bot.py](file:///Users/owlexa/Documents/Playgrounds/absen/telegram_bot.py), and [vercel.json](file:///Users/owlexa/Documents/Playgrounds/absen/vercel.json)) to GitHub.
+1. Commit and push your latest code (including [api/telegram.py](file:///Users/owlexa/Documents/Playgrounds/absen/api/telegram.py), [ksps_service.py](file:///Users/owlexa/Documents/Playgrounds/absen/ksps_service.py), [telegram_bot.py](file:///Users/owlexa/Documents/Playgrounds/absen/telegram_bot.py), [public/index.html](file:///Users/owlexa/Documents/Playgrounds/absen/public/index.html), and [vercel.json](file:///Users/owlexa/Documents/Playgrounds/absen/vercel.json)) to GitHub.
 2. Go to [vercel.com](https://vercel.com) and sign in with GitHub.
 3. Click **Add New... → Project** and import your `absen` repository.
-4. Keep the default settings (Vercel will detect `api/telegram.py` via `vercel.json`) and click **Deploy**.
-5. Note your deployed domain, e.g. `https://your-app.vercel.app`.
+4. On the **Configure Project** screen:
+   - **Note:** Vercel's import screen does **not** display a `vercel.json` badge — that is normal. `vercel.json` is applied automatically during the build.
+   - **Framework Preset**: Select **`Other`** (do not pick Vite).
+   - **Root Directory**: Leave as `./` (the repo root).
+   - **Build and Output Settings**: Leave everything as default (do not override).
+5. Click **Deploy** and note your deployed domain, e.g. `https://your-app.vercel.app`.
 
 ### Option B: Vercel CLI
 From the project root:
